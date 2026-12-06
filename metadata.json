@@ -1,0 +1,6 @@
+{
+  "name": "Libreta Felina",
+  "description": "Organizador de recordatorios veterinarios, vacunas, peluquería, alimento, piedras sanitarias e historia clínica para tus gatos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

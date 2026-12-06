@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Libreta Felina — Cuidado e historia clínica de tus gatos</title>
+    <meta
+      name="description"
+      content="Organizador de recordatorios veterinarios, vacunas, peluquería, alimento, piedras sanitarias e historia clínica para tus gatos."
+    />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --text-soft: #64748b;
+        --accent: #0f766e;
+        --accent-hover: #115e59;
+        --accent-soft: #f0fdfa;
+        --danger: #b91c1c;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+        --warn: #92400e;
+        --warn-bg: #fffbeb;
+        --warn-border: #fde68a;
+        --ok: #047857;
+        --radius: 12px;
+        --radius-sm: 8px;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3 {
+        margin: 0;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+      }
+
+      p { margin: 0; }
+
+      button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      .tabular { font-variant-numeric: tabular-nums; }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Header */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 12px 20px;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+
+      .brand {
+        background: none;
+        border: none;
+        padding: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .nav-desktop {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .nav-link {
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 6px 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 0.15s, border-color 0.15s;
+      }
+
+      .nav-link:hover {
+        color: var(--text);
+        border-bottom-color: var(--border-strong);
+      }
+
+      .nav-link.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      .nav-mobile {
+        display: none;
+        gap: 4px;
+        padding: 6px 12px;
+        border-top: 1px solid #f1f5f9;
+        overflow-x: auto;
+      }
+
+      .nav-mobile button {
+        background: none;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .nav-mobile button.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      @media (max-width: 760px) {
+        .nav-desktop { display: none; }
+        .nav-mobile { display: flex; }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: var(--radius-sm);
+        padding: 9px 16px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        border: 1px solid transparent;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+        text-decoration: none;
+      }
+
+      .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+      }
+      .btn-primary:hover { background: var(--accent-hover); }
+      .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+      .btn-secondary:hover { background: #f8fafc; }
+
+      .btn-danger {
+        background: #dc2626;
+        color: #ffffff;
+      }
+      .btn-danger:hover { background: #b91c1c; }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--text-muted);
+        border-color: transparent;
+        padding: 6px 8px;
+        font-size: 0.78rem;
+      }
+      .btn-ghost:hover { background: #f1f5f9; color: var(--text); }
+      .btn-ghost.danger:hover { background: var(--danger-bg); color: var(--danger); }
+
+      .link-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        color: var(--accent);
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Main layout */
+      main {
+        padding: 32px 0 56px;
+        min-height: calc(100vh - 120px);
+      }
+
+      .page-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .page-head h1 { font-size: clamp(1.5rem, 2.5vw, 1.875rem); }
+      .page-sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+      .stack { display: flex; flex-direction: column; gap: 24px; }
+
+      /* Metric cards */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      @media (max-width: 820px) {
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      .kpi {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        text-align: left;
+        width: 100%;
+      }
+
+      button.kpi { cursor: pointer; transition: background 0.15s; }
+      button.kpi:hover { background: #f8fafc; }
+      .kpi.active-ring { box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.28); }
+      .kpi.overdue { background: var(--danger-bg); border-color: var(--danger-border); }
+      .kpi.overdue .kpi-label, .kpi.overdue .kpi-value { color: var(--danger); }
+      .kpi.soon { background: var(--warn-bg); border-color: var(--warn-border); }
+      .kpi.soon .kpi-label, .kpi.soon .kpi-value { color: var(--warn); }
+
+      .kpi-label { font-size: 0.78rem; font-weight: 500; color: var(--text-soft); }
+      .kpi-value { font-size: 1.875rem; font-weight: 700; margin: 4px 0; line-height: 1.1; }
+      .kpi-sub { font-size: 0.75rem; color: var(--text-soft); }
+
+      /* Toolbar / filters */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .segmented {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: var(--radius-sm);
+      }
+
+      .segmented button {
+        background: none;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .segmented button.active {
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      }
+
+      .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .input, .select, .textarea {
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        border-radius: var(--radius-sm);
+        padding: 9px 12px;
+        font-size: 0.875rem;
+        width: 100%;
+      }
+
+      .select-compact { width: auto; padding: 7px 10px; font-size: 0.8rem; }
+      .input.error, .select.error { border-color: #dc2626; background: #fef2f2; }
+
+      /* Panels & lists */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+
+      .panel-pad { padding: 22px; }
+      .panel.overdue { background: var(--danger-bg); border-color: var(--danger-border); }
+      .panel.soon { background: var(--warn-bg); border-color: var(--warn-border); }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .section-title { font-size: 1rem; font-weight: 600; }
+      .section-title.overdue { color: var(--danger); }
+      .section-title.soon { color: var(--warn); }
+      .section-sub { font-size: 0.78rem; color: var(--text-soft); }
+
+      .reminder-list { list-style: none; margin: 0; padding: 0; }
+      .reminder-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 20px;
+        border-top: 1px solid var(--border);
+      }
+      .panel.overdue .reminder-item { border-top-color: var(--danger-border); }
+      .panel.soon .reminder-item { border-top-color: var(--warn-border); }
+      .reminder-item:first-child { border-top: none; }
+
+      .meta-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 0.9rem;
+      }
+      .meta-sub {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-top: 3px;
+      }
+      .sep { color: #cbd5e1; }
+      .note-text { font-size: 0.875rem; color: #334155; margin-top: 4px; }
+      .status-overdue { color: var(--danger); font-weight: 600; }
+      .status-soon { color: var(--warn); font-weight: 600; }
+      .status-upcoming { color: var(--ok); font-weight: 600; }
+      .status-done { color: var(--text-soft); }
+
+      /* Split view for cats */
+      .cats-grid {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      @media (max-width: 860px) {
+        .cats-grid { grid-template-columns: 1fr; }
+      }
+
+      .cat-list { list-style: none; margin: 0; padding: 0; }
+      .cat-btn {
+        width: 100%;
+        text-align: left;
+        background: var(--surface);
+        border: none;
+        border-top: 1px solid var(--border);
+        padding: 14px 16px;
+        cursor: pointer;
+      }
+      .cat-list li:first-child .cat-btn { border-top: none; }
+      .cat-btn:hover { background: #f8fafc; }
+      .cat-btn.active { background: var(--accent-soft); }
+      .cat-btn.active .cat-name { color: var(--accent); }
+
+      .dl-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 18px;
+      }
+      @media (max-width: 640px) {
+        .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      dt { font-size: 0.75rem; color: var(--text-soft); }
+      dd { margin: 2px 0 0; font-size: 0.9rem; font-weight: 600; }
+
+      /* Tables */
+      .table-head-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .table-wrap { overflow-x: auto; }
+      table {
+        width: 100%;
+        min-width: 640px;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+      }
+      th {
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-soft);
+        background: #f8fafc;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+        vertical-align: top;
+      }
+      tbody tr:first-child td { border-top: none; }
+      tbody tr:hover { background: #f8fafc; }
+      .right { text-align: right; }
+      .nowrap { white-space: nowrap; }
+
+      /* Empty state */
+      .empty {
+        text-align: center;
+        padding: 48px 24px;
+      }
+      .empty p {
+        color: var(--text-muted);
+        max-width: 440px;
+        margin: 8px auto 0;
+        font-size: 0.9rem;
+      }
+      .empty-actions {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      /* Two-col backup */
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      @media (max-width: 820px) {
+        .two-col { grid-template-columns: 1fr; }
+      }
+
+      /* Modal */
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+      .hidden { display: none !important; }
+
+      .modal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        width: 100%;
+        max-width: 520px;
+        max-height: 92vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border);
+      }
+      .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+      .modal-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      @media (max-width: 520px) {
+        .form-row { grid-template-columns: 1fr; }
+      }
+
+      .field label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+      }
+      .req { color: #dc2626; }
+      .hint { font-size: 0.75rem; color: var(--text-soft); margin-top: 4px; }
+      .err-msg { font-size: 0.75rem; color: var(--danger); font-weight: 500; margin-top: 4px; }
+
+      .alert-warn {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        color: var(--warn);
+        border-radius: var(--radius-sm);
+        padding: 12px;
+        font-size: 0.85rem;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        padding: 16px 0;
+        font-size: 0.78rem;
+        color: var(--text-soft);
+      }
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        background: #0f172a;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        font-weight: 500;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+        z-index: 60;
+      }
+
+      @media print {
+        header, footer, .no-print, .toast { display: none !important; }
+        body { background: #ffffff; }
+        main { padding: 0; }
+        .cats-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <button type="button" class="brand" data-nav="recordatorios">Libreta Felina</button>
+        <nav class="nav-desktop" aria-label="Secciones principales">
+          <button type="button" class="nav-link" data-nav="recordatorios">Recordatorios</button>
+          <button type="button" class="nav-link" data-nav="gatos">Mis gatos</button>
+          <button type="button" class="nav-link" data-nav="historial">Historial</button>
+          <button type="button" class="nav-link" data-nav="respaldo">Respaldo</button>
+        </nav>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-new-record">+ Nuevo registro</button>
+      </div>
+      <nav class="nav-mobile" aria-label="Navegación móvil">
+        <button type="button" data-nav="recordatorios">Recordatorios</button>
+        <button type="button" data-nav="gatos">Mis gatos</button>
+        <button type="button" data-nav="historial">Historial</button>
+        <button type="button" data-nav="respaldo">Respaldo</button>
+      </nav>
+    </header>
+
+    <main class="container" id="app"></main>
+
+    <footer>
+      <div class="container footer-inner">
+        <span>Libreta Felina · Tus datos se guardan localmente en este navegador.</span>
+        <button type="button" class="link-btn" style="font-size:0.78rem;color:#334155;" data-nav="respaldo">
+          Exportar / importar respaldo
+        </button>
+      </div>
+    </footer>
+
+    <!-- Modal container -->
+    <div id="modal-root" class="backdrop hidden"></div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var STORAGE_CATS = 'libreta_felina_cats_v1';
+        var STORAGE_RECORDS = 'libreta_felina_records_v1';
+        var ALL_CATS_ID = 'ALL';
+        var WARNING_DAYS = 7;
+
+        var TYPE_LABELS = {
+          control: 'Control veterinario',
+          vacuna: 'Vacuna',
+          peluqueria: 'Peluquería',
+          alimento: 'Alimento',
+          piedras: 'Piedras sanitarias',
+        };
+
+        var TYPE_LIST = ['control', 'vacuna', 'peluqueria', 'alimento', 'piedras'];
+        var SHARED_TYPES = ['alimento', 'piedras'];
+        var SEX_LIST = ['No especificado', 'Hembra', 'Macho'];
+
+        var state = {
+          cats: [],
+          records: [],
+          tab: 'recordatorios',
+          selectedCatId: null,
+          remStatus: 'all',
+          remType: 'all',
+          remCat: 'all',
+          catTypeFilter: 'all',
+          includeShared: true,
+          histQuery: '',
+          histCat: 'all',
+          histType: 'all',
+        };
+
+        var toastTimer = null;
+
+        function escapeHtml(str) {
+          return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function createId() {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+          }
+          return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+        }
+
+        function getTodayISO() {
+          var d = new Date();
+          var y = d.getFullYear();
+          var m = String(d.getMonth() + 1).padStart(2, '0');
+          var day = String(d.getDate()).padStart(2, '0');
+          return y + '-' + m + '-' + day;
+        }
+
+        function isValidISO(val) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
+          var parts = val.split('-').map(Number);
+          var dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+          return (
+            dt.getUTCFullYear() === parts[0] &&
+            dt.getUTCMonth() === parts[1] - 1 &&
+            dt.getUTCDate() === parts[2]
+          );
+        }
+
+        function diffDays(fromISO, targetISO) {
+          var a = fromISO.split('-').map(Number);
+          var b = targetISO.split('-').map(Number);
+          return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+        }
+
+        function formatDate(iso) {
+          if (!iso || !isValidISO(iso)) return '—';
+          var p = iso.split('-');
+          return p[2] + '/' + p[1] + '/' + p[0];
+        }
+
+        function formatPesos(amount) {
+          if (typeof amount !== 'number' || !isFinite(amount)) return '—';
+          var hasDec = Math.abs(amount % 1) > 0.001;
+          return '$ ' + new Intl.NumberFormat('es-AR', {
+            minimumFractionDigits: hasDec ? 2 : 0,
+            maximumFractionDigits: 2,
+          }).format(amount);
+        }
+
+        function formatWeight(kg) {
+          if (typeof kg !== 'number' || !isFinite(kg)) return 'Sin registrar';
+          return new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(kg) + ' kg';
+        }
+
+        function calcAge(birthDate, approxAge) {
+          var today = getTodayISO();
+          if (birthDate && isValidISO(birthDate)) {
+            if (diffDays(today, birthDate) > 0) return 'Fecha inválida';
+            var b = birthDate.split('-').map(Number);
+            var t = today.split('-').map(Number);
+            var years = t[0] - b[0];
+            var months = t[1] - b[1];
+            if (t[2] < b[2]) months -= 1;
+            if (months < 0) { years -= 1; months += 12; }
+            if (years === 0 && months === 0) return 'Menos de 1 mes';
+            if (years === 0) return months === 1 ? '1 mes' : months + ' meses';
+            if (months === 0) return years === 1 ? '1 año' : years + ' años';
+            return (years === 1 ? '1 año' : years + ' años') + ' y ' + (months === 1 ? '1 mes' : months + ' meses');
+          }
+          if (approxAge && approxAge.trim()) return approxAge.trim();
+          return 'Edad sin registrar';
+        }
+
+        function evalReminder(rec) {
+          if (!rec.nextDate || !isValidISO(rec.nextDate)) {
+            return { status: 'none', detail: '' };
+          }
+          if (rec.completed) {
+            return { status: 'completed', detail: 'Realizado' };
+          }
+          var d = diffDays(getTodayISO(), rec.nextDate);
+          if (d < 0) {
+            var abs = Math.abs(d);
+            return { status: 'overdue', detail: abs === 1 ? 'Venció ayer' : 'Venció hace ' + abs + ' días' };
+          }
+          if (d === 0) return { status: 'soon', detail: 'Vence hoy' };
+          if (d <= WARNING_DAYS) {
+            return { status: 'soon', detail: d === 1 ? 'Vence mañana' : 'Vence en ' + d + ' días' };
+          }
+          return { status: 'upcoming', detail: 'En ' + d + ' días' };
+        }
+
+        function sumCosts(list) {
+          var cents = 0;
+          for (var i = 0; i < list.length; i++) {
+            var c = list[i].cost;
+            if (typeof c === 'number' && isFinite(c) && c >= 0) cents += Math.round(c * 100);
+          }
+          return cents / 100;
+        }
+
+        function showToast(msg) {
+          var el = document.getElementById('toast');
+          el.textContent = msg;
+          el.classList.remove('hidden');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            el.classList.add('hidden');
+          }, 3500);
+        }
+
+        function loadData() {
+          try {
+            var rawC = localStorage.getItem(STORAGE_CATS);
+            var rawR = localStorage.getItem(STORAGE_RECORDS);
+            state.cats = rawC ? JSON.parse(rawC) : [];
+            state.records = rawR ? JSON.parse(rawR) : [];
+            if (!Array.isArray(state.cats)) state.cats = [];
+            if (!Array.isArray(state.records)) state.records = [];
+            if (state.cats.length > 0) state.selectedCatId = state.cats[0].id;
+          } catch (e) {
+            state.cats = [];
+            state.records = [];
+            showToast('No se pudieron leer los datos guardados.');
+          }
+        }
+
+        function saveData() {
+          try {
+            localStorage.setItem(STORAGE_CATS, JSON.stringify(state.cats));
+            localStorage.setItem(STORAGE_RECORDS, JSON.stringify(state.records));
+          } catch (e) {
+            showToast('No se pudieron guardar los cambios en este navegador.');
+          }
+        }
+
+        function catNameById(id) {
+          if (id === ALL_CATS_ID) return 'Todos los gatos';
+          for (var i = 0; i < state.cats.length; i++) {
+            if (state.cats[i].id === id) return state.cats[i].name;
+          }
+          return 'Gato eliminado';
+        }
+
+        function supportsAll(type) {
+          return SHARED_TYPES.indexOf(type) !== -1;
+        }
+
+        function closeModal() {
+          var root = document.getElementById('modal-root');
+          root.classList.add('hidden');
+          root.innerHTML = '';
+        }
+
+        function openConfirm(title, message, confirmLabel, destructive, onConfirm) {
+          var root = document.getElementById('modal-root');
+          root.innerHTML =
+            '<div class="modal" role="alertdialog" aria-modal="true" style="max-width:440px;">' +
+              '<div class="modal-body">' +
+                '<h2 style="font-size:1.05rem;">' + escapeHtml(title) + '</h2>' +
+                '<p style="font-size:0.9rem;color:var(--text-muted);">' + escapeHtml(message) + '</p>' +
+                '<div class="modal-foot" style="border-top:none;padding-top:6px;">' +
+                  '<button type="button" class="btn btn-secondary" id="cf-cancel">Cancelar</button>' +
+                  '<button type="button" class="btn ' + (destructive ? 'btn-danger' : 'btn-primary') + '" id="cf-ok">' + escapeHtml(confirmLabel) + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          root.classList.remove('hidden');
+          document.getElementById('cf-cancel').onclick = closeModal;
+          document.getElementById('cf-ok').onclick = function () {
+            closeModal();
+            onConfirm();
+          };
+        }
+
+        function openCatModal(editingCat) {
+          var root = document.getElementById('modal-root');
+          var today = getTodayISO();
+          var c = editingCat || { name: '', birthDate: '', approxAge: '', weightKg: '', sex: 'No especificado', notes: '' };
+
+          var sexOptions = SEX_LIST.map(function (s) {
+            return '<option value="' + escapeHtml(s) + '"' + (c.sex === s ? ' selected' : '') + '>' + escapeHtml(s) + '</option>';
+          }).join('');
+
+          root.innerHTML =
+            '<div class="modal" role="dialog" aria-modal="true">' +
+              '<div class="modal-head">' +
+                '<h2>' + (editingCat ? 'Editar a ' + escapeHtml(editingCat.name) : 'Agregar gato') + '</h2>' +
+                '<button type="button" class="btn-ghost" id="m-close" aria-label="Cerrar">✕</button>' +
+              '</div>' +
+              '<form id="cat-form" class="modal-body" novalidate>' +
+                '<div class="field">' +
+                  '<label for="cf-name">Nombre <span class="req">*</span></label>' +
+                  '<input id="cf-name" class="input" type="text" maxlength="60" placeholder="Ej. Luna, Milo" value="' + escapeHtml(c.name) + '" />' +
+                  '<div class="err-msg hidden" id="err-name"></div>' +
+                '</div>' +
+                '<div class="form-row">' +
+                  '<div class="field">' +
+                    '<label for="cf-birth">Fecha de nacimiento</label>' +
+                    '<input id="cf-birth" class="input" type="date" max="' + today + '" value="' + escapeHtml(c.birthDate || '') + '" />' +
+                    '<div class="hint" id="hint-birth">Si la cargás, calculamos la edad.</div>' +
+                    '<div class="err-msg hidden" id="err-birth"></div>' +
+                  '</div>' +
+                  '<div class="field">' +
+                    '<label for="cf-age">Edad aproximada</label>' +
+                    '<input id="cf-age" class="input" type="text" maxlength="40" placeholder="Ej. 4 años" value="' + escapeHtml(c.approxAge || '') + '"' + (c.birthDate ? ' disabled' : '') + ' />' +
+                    '<div class="hint">Si no sabés la fecha exacta.</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="form-row">' +
+                  '<div class="field">' +
+                    '<label for="cf-weight">Peso (kg)</label>' +
+                    '<input id="cf-weight" class="input tabular" type="number" step="0.05" min="0.05" max="30" placeholder="Ej. 4.2" value="' + escapeHtml(c.weightKg != null ? c.weightKg : '') + '" />' +
+                    '<div class="err-msg hidden" id="err-weight"></div>' +
+                  '</div>' +
+                  '<div class="field">' +
+                    '<label for="cf-sex">Sexo</label>' +
+                    '<select id="cf-sex" class="select">' + sexOptions + '</select>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label for="cf-notes">Notas generales</label>' +
+                  '<textarea id="cf-notes" class="textarea" rows="3" placeholder="Alergias, castración, número de chip, veterinario...">' + escapeHtml(c.notes || '') + '</textarea>' +
+                '</div>' +
+                '<div class="modal-foot">' +
+                  '<button type="button" class="btn btn-secondary" id="m-cancel">Cancelar</button>' +
+                  '<button type="submit" class="btn btn-primary">' + (editingCat ? 'Guardar cambios' : 'Guardar gato') + '</button>' +
+                '</div>' +
+              '</form>' +
+            '</div>';
+
+          root.classList.remove('hidden');
+          document.getElementById('m-close').onclick = closeModal;
+          document.getElementById('m-cancel').onclick = closeModal;
+          var birthEl = document.getElementById('cf-birth');
+          var ageEl = document.getElementById('cf-age');
+          birthEl.oninput = function () { ageEl.disabled = Boolean(birthEl.value); };
+
+          document.getElementById('cat-form').onsubmit = function (e) {
+            e.preventDefault();
+            var name = document.getElementById('cf-name').value.trim();
+            var birth = birthEl.value.trim();
+            var approx = ageEl.value.trim();
+            var rawW = document.getElementById('cf-weight').value.trim().replace(',', '.');
+            var sex = document.getElementById('cf-sex').value;
+            var notes = document.getElementById('cf-notes').value.trim();
+
+            var valid = true;
+            var errName = document.getElementById('err-name');
+            var errBirth = document.getElementById('err-birth');
+            var errWeight = document.getElementById('err-weight');
+            errName.classList.add('hidden');
+            errBirth.classList.add('hidden');
+            errWeight.classList.add('hidden');
+
+            if (!name) {
+              errName.textContent = 'Ingresá el nombre del gato.';
+              errName.classList.remove('hidden');
+              valid = false;
+            }
+            if (birth && (!isValidISO(birth) || diffDays(today, birth) > 0)) {
+              errBirth.textContent = 'La fecha de nacimiento no puede ser posterior a hoy.';
+              errBirth.classList.remove('hidden');
+              valid = false;
+            }
+            var parsedW;
+            if (rawW !== '') {
+              var num = Number(rawW);
+              if (!isFinite(num) || num <= 0 || num > 30) {
+                errWeight.textContent = 'Ingresá un peso válido mayor a 0 y hasta 30 kg.';
+                errWeight.classList.remove('hidden');
+                valid = false;
+              } else {
+                parsedW = Math.round(num * 100) / 100;
+              }
+            }
+            if (!valid) return;
+
+            if (editingCat) {
+              editingCat.name = name;
+              editingCat.birthDate = birth || undefined;
+              editingCat.approxAge = !birth && approx ? approx : undefined;
+              editingCat.weightKg = parsedW;
+              editingCat.sex = sex;
+              editingCat.notes = notes || undefined;
+              showToast('Se actualizaron los datos de ' + name + '.');
+            } else {
+              var newCat = {
+                id: createId(),
+                name: name,
+                birthDate: birth || undefined,
+                approxAge: !birth && approx ? approx : undefined,
+                weightKg: parsedW,
+                sex: sex,
+                notes: notes || undefined,
+                createdAt: new Date().toISOString(),
+              };
+              state.cats.push(newCat);
+              state.selectedCatId = newCat.id;
+              showToast('Se agregó a ' + name + '.');
+            }
+            saveData();
+            closeModal();
+            render();
+          };
+          document.getElementById('cf-name').focus();
+        }
+
+        function openRecordModal(editingRec, prefill) {
+          var root = document.getElementById('modal-root');
+          var today = getTodayISO();
+          var p = prefill || {};
+          var initialType = editingRec ? editingRec.type : (p.type || (state.cats.length === 0 ? 'alimento' : 'control'));
+          var initialCat = editingRec ? editingRec.catId : (p.catId || (state.cats.length > 0 ? state.cats[0].id : (supportsAll(initialType) ? ALL_CATS_ID : '')));
+          var initialDate = editingRec ? editingRec.date : (p.date || today);
+          var initialNext = editingRec ? (editingRec.nextDate || '') : '';
+          var initialCost = editingRec && editingRec.cost != null ? String(editingRec.cost) : '';
+          var initialNotes = editingRec ? (editingRec.notes || '') : (p.notes || '');
+          var initialCompleted = editingRec ? Boolean(editingRec.completed) : false;
+
+          var typeOpts = TYPE_LIST.map(function (t) {
+            return '<option value="' + t + '"' + (t === initialType ? ' selected' : '') + '>' + escapeHtml(TYPE_LABELS[t]) + '</option>';
+          }).join('');
+
+          root.innerHTML =
+            '<div class="modal" role="dialog" aria-modal="true">' +
+              '<div class="modal-head">' +
+                '<h2>' + escapeHtml(editingRec ? 'Editar registro' : (p.titleHint || 'Nuevo registro')) + '</h2>' +
+                '<button type="button" class="btn-ghost" id="m-close" aria-label="Cerrar">✕</button>' +
+              '</div>' +
+              '<form id="rec-form" class="modal-body" novalidate>' +
+                '<div class="form-row">' +
+                  '<div class="field">' +
+                    '<label for="rf-type">Tipo de evento <span class="req">*</span></label>' +
+                    '<select id="rf-type" class="select">' + typeOpts + '</select>' +
+                  '</div>' +
+                  '<div class="field">' +
+                    '<label for="rf-cat">Gato <span class="req">*</span></label>' +
+                    '<select id="rf-cat" class="select"></select>' +
+                    '<div class="hint hidden" id="hint-all">Podés elegir "Todos los gatos" para compras compartidas.</div>' +
+                    '<div class="err-msg hidden" id="err-cat"></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="alert-warn hidden" id="need-cat-box">' +
+                  'Todavía no cargaste ningún gato. Para registrar un control, vacuna o peluquería, primero agregá uno. ' +
+                  '<button type="button" class="link-btn" id="btn-go-add-cat">Agregar mi primer gato</button>' +
+                '</div>' +
+                '<div class="form-row">' +
+                  '<div class="field">' +
+                    '<label for="rf-date">Fecha realizada / turno <span class="req">*</span></label>' +
+                    '<input id="rf-date" class="input" type="date" value="' + escapeHtml(initialDate) + '" />' +
+                    '<div class="err-msg hidden" id="err-date"></div>' +
+                  '</div>' +
+                  '<div class="field">' +
+                    '<label for="rf-next">Próxima fecha (recordatorio)</label>' +
+                    '<input id="rf-next" class="input" type="date" value="' + escapeHtml(initialNext) + '" />' +
+                    '<div class="hint">Te avisaremos ' + WARNING_DAYS + ' días antes en amarillo.</div>' +
+                    '<div class="err-msg hidden" id="err-next"></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label for="rf-cost">Costo ($)</label>' +
+                  '<input id="rf-cost" class="input tabular" type="number" step="0.01" min="0" placeholder="0" value="' + escapeHtml(initialCost) + '" />' +
+                  '<div class="err-msg hidden" id="err-cost"></div>' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label for="rf-notes">Notas</label>' +
+                  '<textarea id="rf-notes" class="textarea" rows="3" placeholder="Diagnóstico, vacuna, marca de alimento/piedras, veterinario...">' + escapeHtml(initialNotes) + '</textarea>' +
+                '</div>' +
+                (editingRec
+                  ? '<label class="checkbox-row"><input type="checkbox" id="rf-done"' + (initialCompleted ? ' checked' : '') + ' /><span>Recordatorio marcado como realizado</span></label>'
+                  : '') +
+                '<div class="modal-foot">' +
+                  '<button type="button" class="btn btn-secondary" id="m-cancel">Cancelar</button>' +
+                  '<button type="submit" class="btn btn-primary" id="rf-submit">' + (editingRec ? 'Guardar cambios' : 'Guardar registro') + '</button>' +
+                '</div>' +
+              '</form>' +
+            '</div>';
+
+          root.classList.remove('hidden');
+          document.getElementById('m-close').onclick = closeModal;
+          document.getElementById('m-cancel').onclick = closeModal;
+          document.getElementById('btn-go-add-cat').onclick = function () {
+            closeModal();
+            openCatModal(null);
+          };
+
+          var typeSel = document.getElementById('rf-type');
+          var catSel = document.getElementById('rf-cat');
+          var hintAll = document.getElementById('hint-all');
+          var needBox = document.getElementById('need-cat-box');
+          var submitBtn = document.getElementById('rf-submit');
+
+          function refreshCatOptions(desiredCatId) {
+            var allowAll = supportsAll(typeSel.value);
+            var html = '';
+            if (state.cats.length === 0 && !allowAll) {
+              html = '<option value="">Seleccionar gato...</option>';
+            } else {
+              if (allowAll) html += '<option value="' + ALL_CATS_ID + '">Todos los gatos</option>';
+              for (var i = 0; i < state.cats.length; i++) {
+                html += '<option value="' + escapeHtml(state.cats[i].id) + '">' + escapeHtml(state.cats[i].name) + '</option>';
+              }
+            }
+            catSel.innerHTML = html;
+            if (desiredCatId && (desiredCatId !== ALL_CATS_ID || allowAll)) {
+              catSel.value = desiredCatId;
+            }
+            if (!catSel.value && allowAll) catSel.value = ALL_CATS_ID;
+            hintAll.classList.toggle('hidden', !allowAll);
+            var blocked = state.cats.length === 0 && !allowAll;
+            needBox.classList.toggle('hidden', !blocked);
+            submitBtn.disabled = blocked;
+          }
+
+          refreshCatOptions(initialCat);
+          typeSel.onchange = function () { refreshCatOptions(catSel.value); };
+
+          document.getElementById('rec-form').onsubmit = function (e) {
+            e.preventDefault();
+            var type = typeSel.value;
+            var catId = catSel.value;
+            var date = document.getElementById('rf-date').value.trim();
+            var nextDate = document.getElementById('rf-next').value.trim();
+            var rawCost = document.getElementById('rf-cost').value.trim().replace(',', '.');
+            var notes = document.getElementById('rf-notes').value.trim();
+            var doneEl = document.getElementById('rf-done');
+            var completed = doneEl ? doneEl.checked : false;
+
+            var valid = true;
+            ['err-cat', 'err-date', 'err-next', 'err-cost'].forEach(function (id) {
+              document.getElementById(id).classList.add('hidden');
+            });
+
+            if (!catId) {
+              var ec = document.getElementById('err-cat');
+              ec.textContent = 'Seleccioná un gato.';
+              ec.classList.remove('hidden');
+              valid = false;
+            } else if (catId === ALL_CATS_ID && !supportsAll(type)) {
+              var ec2 = document.getElementById('err-cat');
+              ec2.textContent = 'Solo Alimento y Piedras sanitarias pueden asignarse a "Todos los gatos".';
+              ec2.classList.remove('hidden');
+              valid = false;
+            }
+
+            if (!date || !isValidISO(date)) {
+              var ed = document.getElementById('err-date');
+              ed.textContent = 'Ingresá una fecha válida.';
+              ed.classList.remove('hidden');
+              valid = false;
+            }
+
+            if (nextDate) {
+              if (!isValidISO(nextDate)) {
+                var en = document.getElementById('err-next');
+                en.textContent = 'La fecha próxima no es válida.';
+                en.classList.remove('hidden');
+                valid = false;
+              } else if (isValidISO(date) && diffDays(date, nextDate) < 0) {
+                var en2 = document.getElementById('err-next');
+                en2.textContent = 'La fecha próxima no puede ser anterior a la fecha del evento.';
+                en2.classList.remove('hidden');
+                valid = false;
+              }
+            }
+
+            var parsedCost;
+            if (rawCost !== '') {
+              var num = Number(rawCost);
+              if (!isFinite(num) || num < 0) {
+                var ek = document.getElementById('err-cost');
+                ek.textContent = 'El costo debe ser un número mayor o igual a 0.';
+                ek.classList.remove('hidden');
+                valid = false;
+              } else {
+                parsedCost = Math.round(num * 100) / 100;
+              }
+            }
+
+            if (!valid) return;
+
+            if (editingRec) {
+              editingRec.catId = catId;
+              editingRec.type = type;
+              editingRec.date = date;
+              editingRec.nextDate = nextDate || undefined;
+              editingRec.notes = notes || undefined;
+              editingRec.cost = parsedCost;
+              editingRec.completed = nextDate ? completed : false;
+              showToast('Registro actualizado.');
+            } else {
+              state.records.unshift({
+                id: createId(),
+                catId: catId,
+                type: type,
+                date: date,
+                nextDate: nextDate || undefined,
+                notes: notes || undefined,
+                cost: parsedCost,
+                completed: false,
+                createdAt: new Date().toISOString(),
+              });
+              showToast(TYPE_LABELS[type] + ' guardado.');
+            }
+            saveData();
+            closeModal();
+            render();
+          };
+        }
+
+        function markDone(recId, renew) {
+          var rec = state.records.find(function (r) { return r.id === recId; });
+          if (!rec) return;
+          rec.completed = true;
+          rec.completedAt = new Date().toISOString();
+          saveData();
+          showToast('Recordatorio de ' + TYPE_LABELS[rec.type] + ' marcado como realizado.');
+          render();
+          if (renew) {
+            openRecordModal(null, {
+              catId: rec.catId,
+              type: rec.type,
+              date: getTodayISO(),
+              notes: rec.notes || '',
+              titleHint: 'Registrar nuevo: ' + TYPE_LABELS[rec.type],
+            });
+          }
+        }
+
+        function deleteRecord(recId) {
+          var rec = state.records.find(function (r) { return r.id === recId; });
+          if (!rec) return;
+          openConfirm(
+            'Eliminar registro',
+            '¿Querés eliminar este registro de ' + TYPE_LABELS[rec.type] + '? Esta acción no se puede deshacer.',
+            'Eliminar',
+            true,
+            function () {
+              state.records = state.records.filter(function (r) { return r.id !== recId; });
+              saveData();
+              showToast('Registro eliminado.');
+              render();
+            }
+          );
+        }
+
+        function deleteCat(catId) {
+          var cat = state.cats.find(function (c) { return c.id === catId; });
+          if (!cat) return;
+          var count = state.records.filter(function (r) { return r.catId === catId; }).length;
+          var msg = count > 0
+            ? 'Si eliminás a ' + cat.name + ', también se borrarán ' + count + (count === 1 ? ' registro asociado' : ' registros asociados') + '. Las compras compartidas se conservan.'
+            : '¿Querés eliminar la ficha de ' + cat.name + '? Esta acción no se puede deshacer.';
+          openConfirm('Eliminar a ' + cat.name, msg, 'Eliminar', true, function () {
+            state.cats = state.cats.filter(function (c) { return c.id !== catId; });
+            state.records = state.records.filter(function (r) { return r.catId !== catId; });
+            if (state.selectedCatId === catId) {
+              state.selectedCatId = state.cats[0] ? state.cats[0].id : null;
+            }
+            saveData();
+            showToast('Se eliminó a ' + cat.name + '.');
+            render();
+          });
+        }
+
+        function renderReminders() {
+          var today = getTodayISO();
+          var pending = state.records
+            .filter(function (r) { return Boolean(r.nextDate) && !r.completed; })
+            .map(function (r) { return { rec: r, info: evalReminder(r) }; })
+            .filter(function (x) { return x.info.status !== 'none' && x.info.status !== 'completed'; })
+            .sort(function (a, b) { return a.rec.nextDate.localeCompare(b.rec.nextDate); });
+
+          var cOver = 0, cSoon = 0, cUp = 0;
+          pending.forEach(function (x) {
+            if (x.info.status === 'overdue') cOver++;
+            else if (x.info.status === 'soon') cSoon++;
+            else cUp++;
+          });
+
+          var filtered = pending.filter(function (x) {
+            if (state.remStatus !== 'all' && x.info.status !== state.remStatus) return false;
+            if (state.remType !== 'all' && x.rec.type !== state.remType) return false;
+            if (state.remCat !== 'all' && x.rec.catId !== state.remCat) return false;
+            return true;
+          });
+
+          function sectionHtml(title, sub, items, tone) {
+            if (items.length === 0) return '';
+            var rows = items.map(function (x) {
+              var r = x.rec;
+              var isAll = r.catId === ALL_CATS_ID;
+              var cName = catNameById(r.catId);
+              var catHtml = isAll
+                ? '<span>' + escapeHtml(cName) + '</span>'
+                : '<button type="button" class="link-btn" data-open-cat="' + escapeHtml(r.catId) + '">' + escapeHtml(cName) + '</button>';
+              var statusClass = tone === 'overdue' ? 'status-overdue' : (tone === 'soon' ? 'status-soon' : 'status-upcoming');
+
+              return (
+                '<li class="reminder-item">' +
+                  '<div style="min-width:0;">' +
+                    '<div class="meta-line">' +
+                      '<strong>' + escapeHtml(TYPE_LABELS[r.type]) + '</strong>' +
+                      '<span class="sep">·</span>' +
+                      catHtml +
+                      '<span class="sep">·</span>' +
+                      '<span class="tabular ' + statusClass + '">' + escapeHtml(x.info.detail) + '</span>' +
+                    '</div>' +
+                    '<div class="meta-sub tabular">' +
+                      '<span>Próxima fecha: ' + formatDate(r.nextDate) + '</span>' +
+                      '<span class="sep">·</span>' +
+                      '<span>Última vez: ' + formatDate(r.date) + '</span>' +
+                      (r.cost != null ? '<span class="sep">·</span><span>Último costo: ' + formatPesos(r.cost) + '</span>' : '') +
+                    '</div>' +
+                    (r.notes ? '<p class="note-text">' + escapeHtml(r.notes) + '</p>' : '') +
+                  '</div>' +
+                  '<div class="controls-row">' +
+                    '<button type="button" class="btn btn-secondary btn-sm" data-done="' + escapeHtml(r.id) + '">✓ Realizado</button>' +
+                    '<button type="button" class="btn btn-primary btn-sm" data-renew="' + escapeHtml(r.id) + '">Realizado y renovar</button>' +
+                    '<button type="button" class="btn-ghost" data-edit-rec="' + escapeHtml(r.id) + '">Editar</button>' +
+                    '<button type="button" class="btn-ghost danger" data-del-rec="' + escapeHtml(r.id) + '">Eliminar</button>' +
+                  '</div>' +
+                '</li>'
+              );
+            }).join('');
+
+            return (
+              '<section>' +
+                '<div class="section-head">' +
+                  '<h2 class="section-title ' + tone + '">' + escapeHtml(title) + ' <span class="tabular" style="font-weight:400;opacity:.8;">(' + items.length + ')</span></h2>' +
+                  '<span class="section-sub">' + escapeHtml(sub) + '</span>' +
+                '</div>' +
+                '<div class="panel ' + tone + '"><ul class="reminder-list">' + rows + '</ul></div>' +
+              '</section>'
+            );
+          }
+
+          var bodyHtml = '';
+          if (state.cats.length === 0 && state.records.length === 0) {
+            bodyHtml =
+              '<div class="panel empty">' +
+                '<h2>Empezá a organizar a tus gatos</h2>' +
+                '<p>Agregá la ficha de tu primer gato y cargá sus controles, vacunas, peluquería, alimento o piedras sanitarias con su próxima fecha para ver las alertas aquí.</p>' +
+                '<div class="empty-actions">' +
+                  '<button type="button" class="btn btn-primary" id="empty-add-cat">Agregar mi primer gato</button>' +
+                  '<button type="button" class="btn btn-secondary" id="empty-add-rec">Cargar compra compartida</button>' +
+                '</div>' +
+              '</div>';
+          } else if (pending.length === 0) {
+            bodyHtml =
+              '<div class="panel empty">' +
+                '<h2>No tenés recordatorios pendientes</h2>' +
+                '<p>Estás al día. Cuando cargues un registro con una "próxima fecha", aparecerá automáticamente acá.</p>' +
+                '<div class="empty-actions"><button type="button" class="btn btn-primary" id="empty-add-rec">Cargar nuevo registro</button></div>' +
+              '</div>';
+          } else if (filtered.length === 0) {
+            bodyHtml =
+              '<div class="panel empty">' +
+                '<p>No hay recordatorios que coincidan con los filtros elegidos.</p>' +
+                '<div class="empty-actions"><button type="button" class="link-btn" id="clear-rem-filters">Limpiar filtros</button></div>' +
+              '</div>';
+          } else {
+            bodyHtml =
+              '<div class="stack">' +
+                sectionHtml('Vencidos', 'Fecha anterior a hoy', filtered.filter(function (x) { return x.info.status === 'overdue'; }), 'overdue') +
+                sectionHtml('Vencen en los próximos ' + WARNING_DAYS + ' días', 'Desde hoy hasta dentro de una semana', filtered.filter(function (x) { return x.info.status === 'soon'; }), 'soon') +
+                sectionHtml('Más adelante', 'En más de ' + WARNING_DAYS + ' días', filtered.filter(function (x) { return x.info.status === 'upcoming'; }), 'upcoming') +
+              '</div>';
+          }
+
+          var toolbarHtml = pending.length === 0 ? '' :
+            '<div class="toolbar">' +
+              '<div class="segmented">' +
+                '<button type="button" class="' + (state.remStatus === 'all' ? 'active' : '') + '" data-rstatus="all">Todos</button>' +
+                '<button type="button" class="' + (state.remStatus === 'overdue' ? 'active' : '') + '" data-rstatus="overdue">Vencidos</button>' +
+                '<button type="button" class="' + (state.remStatus === 'soon' ? 'active' : '') + '" data-rstatus="soon">Próximos ' + WARNING_DAYS + ' días</button>' +
+                '<button type="button" class="' + (state.remStatus === 'upcoming' ? 'active' : '') + '" data-rstatus="upcoming">Más adelante</button>' +
+              '</div>' +
+              '<div class="controls-row">' +
+                '<select class="select select-compact" id="rem-type-sel" aria-label="Filtrar por tipo">' +
+                  '<option value="all">Todos los tipos</option>' +
+                  TYPE_LIST.map(function (t) { return '<option value="' + t + '"' + (state.remType === t ? ' selected' : '') + '>' + escapeHtml(TYPE_LABELS[t]) + '</option>'; }).join('') +
+                '</select>' +
+                '<select class="select select-compact" id="rem-cat-sel" aria-label="Filtrar por gato">' +
+                  '<option value="all">Todos</option>' +
+                  '<option value="' + ALL_CATS_ID + '"' + (state.remCat === ALL_CATS_ID ? ' selected' : '') + '>Solo "Todos los gatos"</option>' +
+                  state.cats.map(function (c) { return '<option value="' + escapeHtml(c.id) + '"' + (state.remCat === c.id ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>'; }).join('') +
+                '</select>' +
+              '</div>' +
+            '</div>';
+
+          return (
+            '<div class="stack">' +
+              '<div class="page-head" style="margin-bottom:0;">' +
+                '<div>' +
+                  '<h1>Resumen de recordatorios</h1>' +
+                  '<p class="page-sub">Hoy es ' + formatDate(today) + '. Los atrasados se muestran en rojo y los próximos ' + WARNING_DAYS + ' días en amarillo.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="kpi-grid">' +
+                '<button type="button" class="kpi' + (cOver > 0 ? ' overdue' : '') + (state.remStatus === 'overdue' ? ' active-ring' : '') + '" data-kpi="overdue">' +
+                  '<div class="kpi-label">Vencidos</div><div class="kpi-value tabular">' + cOver + '</div><div class="kpi-sub">Requieren atención</div>' +
+                '</button>' +
+                '<button type="button" class="kpi' + (cSoon > 0 ? ' soon' : '') + (state.remStatus === 'soon' ? ' active-ring' : '') + '" data-kpi="soon">' +
+                  '<div class="kpi-label">Próximos ' + WARNING_DAYS + ' días</div><div class="kpi-value tabular">' + cSoon + '</div><div class="kpi-sub">Incluye los de hoy</div>' +
+                '</button>' +
+                '<button type="button" class="kpi' + (state.remStatus === 'upcoming' ? ' active-ring' : '') + '" data-kpi="upcoming">' +
+                  '<div class="kpi-label">Más adelante</div><div class="kpi-value tabular">' + cUp + '</div><div class="kpi-sub">En más de ' + WARNING_DAYS + ' días</div>' +
+                '</button>' +
+                '<div class="kpi">' +
+                  '<div class="kpi-label">Gatos registrados</div><div class="kpi-value tabular">' + state.cats.length + '</div><div class="kpi-sub tabular">' + state.records.length + (state.records.length === 1 ? ' registro total' : ' registros totales') + '</div>' +
+                '</div>' +
+              '</div>' +
+              toolbarHtml +
+              bodyHtml +
+            '</div>'
+          );
+        }
+
+        function renderCats() {
+          if (state.cats.length === 0) {
+            return (
+              '<div class="page-head">' +
+                '<div><h1>Mis gatos</h1><p class="page-sub">Llevá la ficha y la historia clínica completa de cada uno.</p></div>' +
+                '<button type="button" class="btn btn-primary" id="btn-add-cat">+ Agregar gato</button>' +
+              '</div>' +
+              '<div class="panel empty">' +
+                '<h2>Todavía no cargaste ningún gato</h2>' +
+                '<p>Creá una ficha con el nombre, fecha de nacimiento o edad aproximada, peso, sexo y notas generales.</p>' +
+                '<div class="empty-actions"><button type="button" class="btn btn-primary" id="empty-add-cat">Agregar mi primer gato</button></div>' +
+              '</div>'
+            );
+          }
+
+          var active = state.cats.find(function (c) { return c.id === state.selectedCatId; }) || state.cats[0];
+          state.selectedCatId = active.id;
+
+          var sidebar = state.cats.map(function (c) {
+            var cnt = state.records.filter(function (r) { return r.catId === c.id; }).length;
+            return (
+              '<li><button type="button" class="cat-btn' + (c.id === active.id ? ' active' : '') + '" data-sel-cat="' + escapeHtml(c.id) + '">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">' +
+                  '<strong class="cat-name">' + escapeHtml(c.name) + '</strong>' +
+                  '<span class="tabular" style="font-size:0.75rem;color:var(--text-soft);">' + cnt + ' reg.</span>' +
+                '</div>' +
+                '<div style="font-size:0.75rem;color:var(--text-soft);margin-top:2px;">' +
+                  escapeHtml(calcAge(c.birthDate, c.approxAge)) +
+                  (c.weightKg != null ? ' · ' + escapeHtml(formatWeight(c.weightKg)) : '') +
+                '</div>' +
+              '</button></li>'
+            );
+          }).join('');
+
+          var list = state.records.filter(function (r) {
+            var match = r.catId === active.id || (state.includeShared && r.catId === ALL_CATS_ID);
+            if (!match) return false;
+            if (state.catTypeFilter !== 'all' && r.type !== state.catTypeFilter) return false;
+            return true;
+          }).sort(function (a, b) {
+            return b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
+          });
+
+          var total = sumCosts(list);
+
+          var rows = list.map(function (r) {
+            var info = evalReminder(r);
+            var cls = info.status === 'overdue' ? 'status-overdue' : (info.status === 'soon' ? 'status-soon' : (info.status === 'completed' ? 'status-done' : 'status-upcoming'));
+            return (
+              '<tr>' +
+                '<td class="nowrap tabular">' + formatDate(r.date) + '</td>' +
+                '<td><strong>' + escapeHtml(TYPE_LABELS[r.type]) + '</strong>' + (r.catId === ALL_CATS_ID ? '<div style="font-size:0.75rem;color:var(--text-soft);">Todos los gatos</div>' : '') + '</td>' +
+                '<td style="color:var(--text-muted);max-width:260px;">' + (r.notes ? escapeHtml(r.notes) : '—') + '</td>' +
+                '<td class="nowrap tabular">' + (r.nextDate ? formatDate(r.nextDate) + '<div class="' + cls + '" style="font-size:0.75rem;">' + escapeHtml(info.detail) + '</div>' : '—') + '</td>' +
+                '<td class="right nowrap tabular">' + formatPesos(r.cost) + '</td>' +
+                '<td class="right nowrap no-print">' +
+                  (r.nextDate && !r.completed ? '<button type="button" class="btn-ghost" style="color:var(--ok);" data-done="' + escapeHtml(r.id) + '" title="Marcar realizado">✓</button>' : '') +
+                  '<button type="button" class="btn-ghost" data-edit-rec="' + escapeHtml(r.id) + '">Editar</button>' +
+                  '<button type="button" class="btn-ghost danger" data-del-rec="' + escapeHtml(r.id) + '">Eliminar</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          }).join('');
+
+          return (
+            '<div class="page-head no-print">' +
+              '<div><h1>Mis gatos</h1><p class="page-sub">Seleccioná un gato para consultar o imprimir su historia clínica.</p></div>' +
+              '<button type="button" class="btn btn-secondary" id="btn-add-cat">+ Agregar gato</button>' +
+            '</div>' +
+            '<div class="cats-grid">' +
+              '<aside class="panel no-print"><ul class="cat-list">' + sidebar + '</ul></aside>' +
+              '<div class="stack">' +
+                '<section class="panel panel-pad">' +
+                  '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);">' +
+                    '<div>' +
+                      '<h2 style="font-size:1.5rem;">' + escapeHtml(active.name) + '</h2>' +
+                      '<p class="page-sub">Historia clínica y cuidados · Actualizado al ' + formatDate(getTodayISO()) + '</p>' +
+                    '</div>' +
+                    '<div class="controls-row no-print">' +
+                      '<button type="button" class="btn btn-primary btn-sm" id="btn-rec-for-cat">+ Agregar registro</button>' +
+                      '<button type="button" class="btn btn-secondary btn-sm" id="btn-edit-cat">Editar</button>' +
+                      '<button type="button" class="btn btn-secondary btn-sm" id="btn-print-cat">Imprimir</button>' +
+                      '<button type="button" class="btn-ghost danger" id="btn-del-cat">Eliminar</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<dl class="dl-grid">' +
+                    '<div><dt>Edad</dt><dd>' + escapeHtml(calcAge(active.birthDate, active.approxAge)) + '</dd></div>' +
+                    '<div><dt>Nacimiento</dt><dd class="tabular">' + (active.birthDate ? formatDate(active.birthDate) : 'Sin registrar') + '</dd></div>' +
+                    '<div><dt>Peso</dt><dd class="tabular">' + escapeHtml(formatWeight(active.weightKg)) + '</dd></div>' +
+                    '<div><dt>Sexo</dt><dd>' + escapeHtml(active.sex) + '</dd></div>' +
+                  '</dl>' +
+                  (active.notes ? '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);"><div style="font-size:0.75rem;color:var(--text-soft);">Notas generales</div><p style="margin-top:4px;font-size:0.9rem;white-space:pre-line;">' + escapeHtml(active.notes) + '</p></div>' : '') +
+                '</section>' +
+                '<div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
+                  '<div class="segmented">' +
+                    '<button type="button" class="' + (state.catTypeFilter === 'all' ? 'active' : '') + '" data-ctype="all">Todos</button>' +
+                    TYPE_LIST.map(function (t) { return '<button type="button" class="' + (state.catTypeFilter === t ? 'active' : '') + '" data-ctype="' + t + '">' + escapeHtml(TYPE_LABELS[t]) + '</button>'; }).join('') +
+                  '</div>' +
+                  '<label class="checkbox-row" style="font-size:0.78rem;color:var(--text-muted);"><input type="checkbox" id="chk-shared"' + (state.includeShared ? ' checked' : '') + ' /> Incluir compras compartidas</label>' +
+                '</div>' +
+                '<section class="panel">' +
+                  '<div class="table-head-bar">' +
+                    '<strong style="font-size:0.9rem;">Historial (' + list.length + ')</strong>' +
+                    (total > 0 ? '<span class="tabular" style="font-size:0.8rem;color:var(--text-muted);">Total en esta vista: <strong style="color:var(--text);">' + formatPesos(total) + '</strong></span>' : '') +
+                  '</div>' +
+                  (list.length === 0
+                    ? '<div class="empty" style="padding:36px 20px;"><p>No hay registros con este filtro para ' + escapeHtml(active.name) + '.</p></div>'
+                    : '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Evento</th><th>Notas</th><th>Próxima vez</th><th class="right">Costo</th><th class="right no-print">Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>') +
+                '</section>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        function renderHistory() {
+          var q = state.histQuery.trim().toLowerCase();
+          var list = state.records.filter(function (r) {
+            if (state.histCat !== 'all' && r.catId !== state.histCat) return false;
+            if (state.histType !== 'all' && r.type !== state.histType) return false;
+            if (q) {
+              var txt = (catNameById(r.catId) + ' ' + TYPE_LABELS[r.type] + ' ' + (r.notes || '')).toLowerCase();
+              if (txt.indexOf(q) === -1) return false;
+            }
+            return true;
+          }).sort(function (a, b) {
+            return b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
+          });
+
+          var total = sumCosts(list);
+          var rows = list.map(function (r) {
+            var info = evalReminder(r);
+            var cls = info.status === 'overdue' ? 'status-overdue' : (info.status === 'soon' ? 'status-soon' : (info.status === 'completed' ? 'status-done' : 'status-upcoming'));
+            var catHtml = r.catId === ALL_CATS_ID
+              ? '<span>Todos los gatos</span>'
+              : '<button type="button" class="link-btn" data-open-cat="' + escapeHtml(r.catId) + '">' + escapeHtml(catNameById(r.catId)) + '</button>';
+            return (
+              '<tr>' +
+                '<td class="nowrap tabular">' + formatDate(r.date) + '</td>' +
+                '<td class="nowrap">' + catHtml + '</td>' +
+                '<td class="nowrap"><strong>' + escapeHtml(TYPE_LABELS[r.type]) + '</strong></td>' +
+                '<td style="color:var(--text-muted);max-width:260px;">' + (r.notes ? escapeHtml(r.notes) : '—') + '</td>' +
+                '<td class="nowrap tabular">' + (r.nextDate ? formatDate(r.nextDate) + '<div class="' + cls + '" style="font-size:0.75rem;">' + escapeHtml(info.detail) + '</div>' : '—') + '</td>' +
+                '<td class="right nowrap tabular">' + formatPesos(r.cost) + '</td>' +
+                '<td class="right nowrap">' +
+                  (r.nextDate && !r.completed ? '<button type="button" class="btn-ghost" style="color:var(--ok);" data-done="' + escapeHtml(r.id) + '" title="Marcar realizado">✓</button>' : '') +
+                  '<button type="button" class="btn-ghost" data-edit-rec="' + escapeHtml(r.id) + '">Editar</button>' +
+                  '<button type="button" class="btn-ghost danger" data-del-rec="' + escapeHtml(r.id) + '">Eliminar</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          }).join('');
+
+          return (
+            '<div class="stack">' +
+              '<div class="page-head" style="margin-bottom:0;">' +
+                '<div><h1>Historial general</h1><p class="page-sub">Todos los controles, vacunas, peluquerías y compras de alimento y piedras sanitarias.</p></div>' +
+              '</div>' +
+              '<div class="controls-row">' +
+                '<input type="search" class="input" id="hist-search" style="flex:1;min-width:200px;" placeholder="Buscar por nota, vacuna, marca o gato..." value="' + escapeHtml(state.histQuery) + '" />' +
+                '<select class="select select-compact" id="hist-cat">' +
+                  '<option value="all">Todos los gatos</option>' +
+                  '<option value="' + ALL_CATS_ID + '"' + (state.histCat === ALL_CATS_ID ? ' selected' : '') + '>Solo compras compartidas</option>' +
+                  state.cats.map(function (c) { return '<option value="' + escapeHtml(c.id) + '"' + (state.histCat === c.id ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>'; }).join('') +
+                '</select>' +
+                '<select class="select select-compact" id="hist-type">' +
+                  '<option value="all">Todos los tipos</option>' +
+                  TYPE_LIST.map(function (t) { return '<option value="' + t + '"' + (state.histType === t ? ' selected' : '') + '>' + escapeHtml(TYPE_LABELS[t]) + '</option>'; }).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="panel">' +
+                '<div class="table-head-bar">' +
+                  '<strong class="tabular">' + list.length + (list.length === 1 ? ' registro' : ' registros') + '</strong>' +
+                  '<span class="tabular" style="font-size:0.8rem;color:var(--text-muted);">Total gastado en la vista: <strong style="color:var(--text);">' + formatPesos(total) + '</strong></span>' +
+                '</div>' +
+                (list.length === 0
+                  ? '<div class="empty" style="padding:36px 20px;"><p>' + (state.records.length === 0 ? 'Todavía no cargaste ningún registro.' : 'No encontramos registros con esa búsqueda.') + '</p></div>'
+                  : '<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Gato</th><th>Evento</th><th>Notas</th><th>Recordatorio</th><th class="right">Costo</th><th class="right">Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div>') +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        function renderBackup() {
+          return (
+            '<div class="stack">' +
+              '<div class="page-head" style="margin-bottom:0;">' +
+                '<div><h1>Respaldo de datos</h1><p class="page-sub">Exportá o importá tus gatos y registros en un archivo JSON.</p></div>' +
+              '</div>' +
+              '<div class="two-col">' +
+                '<section class="panel panel-pad">' +
+                  '<h2 style="font-size:1.1rem;">Copia de seguridad</h2>' +
+                  '<p style="margin-top:8px;font-size:0.9rem;color:var(--text-muted);">Tenés <strong class="tabular">' + state.cats.length + ' gatos</strong> y <strong class="tabular">' + state.records.length + ' registros</strong> guardados automáticamente en este navegador (<code>localStorage</code>).</p>' +
+                  '<p style="margin-top:8px;font-size:0.875rem;color:var(--text-muted);">Como esta aplicación no usa servidor ni base de datos, los datos quedan solo en este dispositivo. Guardá un respaldo antes de borrar el historial o cambiar de equipo.</p>' +
+                  '<div class="err-msg hidden" id="imp-err" style="margin-top:10px;"></div>' +
+                  '<div class="controls-row" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">' +
+                    '<button type="button" class="btn btn-primary" id="btn-export">Exportar respaldo (.json)</button>' +
+                    '<input type="file" id="inp-import" accept="application/json,.json" class="hidden" />' +
+                    '<button type="button" class="btn btn-secondary" id="btn-import">Importar respaldo</button>' +
+                  '</div>' +
+                '</section>' +
+                '<section class="panel panel-pad">' +
+                  '<h2 style="font-size:1.1rem;">Alojamiento en GitHub</h2>' +
+                  '<p style="margin-top:8px;font-size:0.9rem;color:var(--text-muted);">Este archivo <strong>index.html</strong> contiene toda la aplicación (HTML, CSS y JavaScript) sin dependencias externas.</p>' +
+                  '<p style="margin-top:8px;font-size:0.875rem;color:var(--text-muted);">Podés subirlo a un repositorio de GitHub y activar <em>Settings → Pages</em> para abrirlo desde tu celular o computadora. Tus datos de gatos siguen siendo privados en cada navegador.</p>' +
+                '</section>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        function bindEvents() {
+          document.querySelectorAll('[data-open-cat]').forEach(function (el) {
+            el.onclick = function () {
+              state.selectedCatId = el.getAttribute('data-open-cat');
+              state.tab = 'gatos';
+              render();
+            };
+          });
+          document.querySelectorAll('[data-done]').forEach(function (el) {
+            el.onclick = function () { markDone(el.getAttribute('data-done'), false); };
+          });
+          document.querySelectorAll('[data-renew]').forEach(function (el) {
+            el.onclick = function () { markDone(el.getAttribute('data-renew'), true); };
+          });
+          document.querySelectorAll('[data-edit-rec]').forEach(function (el) {
+            el.onclick = function () {
+              var id = el.getAttribute('data-edit-rec');
+              var rec = state.records.find(function (r) { return r.id === id; });
+              if (rec) openRecordModal(rec, null);
+            };
+          });
+          document.querySelectorAll('[data-del-rec]').forEach(function (el) {
+            el.onclick = function () { deleteRecord(el.getAttribute('data-del-rec')); };
+          });
+
+          var addCatBtn = document.getElementById('btn-add-cat') || document.getElementById('empty-add-cat');
+          if (document.getElementById('btn-add-cat')) document.getElementById('btn-add-cat').onclick = function () { openCatModal(null); };
+          if (document.getElementById('empty-add-cat')) document.getElementById('empty-add-cat').onclick = function () { openCatModal(null); };
+          if (document.getElementById('empty-add-rec')) document.getElementById('empty-add-rec').onclick = function () { openRecordModal(null, null); };
+          void addCatBtn;
+
+          document.querySelectorAll('[data-kpi]').forEach(function (el) {
+            el.onclick = function () {
+              var k = el.getAttribute('data-kpi');
+              state.remStatus = state.remStatus === k ? 'all' : k;
+              render();
+            };
+          });
+          document.querySelectorAll('[data-rstatus]').forEach(function (el) {
+            el.onclick = function () { state.remStatus = el.getAttribute('data-rstatus'); render(); };
+          });
+          if (document.getElementById('rem-type-sel')) {
+            document.getElementById('rem-type-sel').onchange = function (e) { state.remType = e.target.value; render(); };
+          }
+          if (document.getElementById('rem-cat-sel')) {
+            document.getElementById('rem-cat-sel').onchange = function (e) { state.remCat = e.target.value; render(); };
+          }
+          if (document.getElementById('clear-rem-filters')) {
+            document.getElementById('clear-rem-filters').onclick = function () {
+              state.remStatus = 'all'; state.remType = 'all'; state.remCat = 'all'; render();
+            };
+          }
+
+          document.querySelectorAll('[data-sel-cat]').forEach(function (el) {
+            el.onclick = function () { state.selectedCatId = el.getAttribute('data-sel-cat'); render(); };
+          });
+          document.querySelectorAll('[data-ctype]').forEach(function (el) {
+            el.onclick = function () { state.catTypeFilter = el.getAttribute('data-ctype'); render(); };
+          });
+          if (document.getElementById('chk-shared')) {
+            document.getElementById('chk-shared').onchange = function (e) { state.includeShared = e.target.checked; render(); };
+          }
+          if (document.getElementById('btn-rec-for-cat')) {
+            document.getElementById('btn-rec-for-cat').onclick = function () { openRecordModal(null, { catId: state.selectedCatId }); };
+          }
+          if (document.getElementById('btn-edit-cat')) {
+            document.getElementById('btn-edit-cat').onclick = function () {
+              var c = state.cats.find(function (x) { return x.id === state.selectedCatId; });
+              if (c) openCatModal(c);
+            };
+          }
+          if (document.getElementById('btn-print-cat')) {
+            document.getElementById('btn-print-cat').onclick = function () { window.print(); };
+          }
+          if (document.getElementById('btn-del-cat')) {
+            document.getElementById('btn-del-cat').onclick = function () { deleteCat(state.selectedCatId); };
+          }
+
+          if (document.getElementById('hist-search')) {
+            var hs = document.getElementById('hist-search');
+            hs.oninput = function (e) {
+              var pos = e.target.selectionStart;
+              state.histQuery = e.target.value;
+              render();
+              var nextHs = document.getElementById('hist-search');
+              if (nextHs) { nextHs.focus(); nextHs.setSelectionRange(pos, pos); }
+            };
+          }
+          if (document.getElementById('hist-cat')) {
+            document.getElementById('hist-cat').onchange = function (e) { state.histCat = e.target.value; render(); };
+          }
+          if (document.getElementById('hist-type')) {
+            document.getElementById('hist-type').onchange = function (e) { state.histType = e.target.value; render(); };
+          }
+
+          if (document.getElementById('btn-export')) {
+            document.getElementById('btn-export').onclick = function () {
+              var blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), cats: state.cats, records: state.records }, null, 2)], { type: 'application/json' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'libreta-felina-respaldo-' + getTodayISO() + '.json';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+            };
+          }
+          if (document.getElementById('btn-import')) {
+            var fileInp = document.getElementById('inp-import');
+            document.getElementById('btn-import').onclick = function () { fileInp.click(); };
+            fileInp.onchange = function (e) {
+              var errBox = document.getElementById('imp-err');
+              errBox.classList.add('hidden');
+              var file = e.target.files[0];
+              if (!file) return;
+              var reader = new FileReader();
+              reader.onload = function () {
+                try {
+                  var parsed = JSON.parse(String(reader.result || ''));
+                  if (!parsed || !Array.isArray(parsed.cats) || !Array.isArray(parsed.records)) {
+                    throw new Error('bad');
+                  }
+                  var cats = parsed.cats.filter(function (c) { return c && typeof c.id === 'string' && typeof c.name === 'string' && c.name.trim(); });
+                  var ids = {};
+                  cats.forEach(function (c) { ids[c.id] = true; });
+                  var recs = parsed.records.filter(function (r) {
+                    return r && typeof r.id === 'string' && TYPE_LIST.indexOf(r.type) !== -1 && isValidISO(r.date) && (ids[r.catId] || (r.catId === ALL_CATS_ID && supportsAll(r.type)));
+                  });
+                  openConfirm(
+                    'Importar copia de seguridad',
+                    'Se reemplazarán los datos actuales por ' + cats.length + ' gatos y ' + recs.length + ' registros.',
+                    'Importar y reemplazar',
+                    false,
+                    function () {
+                      state.cats = cats;
+                      state.records = recs;
+                      state.selectedCatId = cats[0] ? cats[0].id : null;
+                      saveData();
+                      state.tab = 'recordatorios';
+                      showToast('Copia de seguridad importada.');
+                      render();
+                    }
+                  );
+                } catch (err) {
+                  errBox.textContent = 'El archivo seleccionado no es un respaldo válido de Libreta Felina.';
+                  errBox.classList.remove('hidden');
+                }
+              };
+              reader.readAsText(file);
+              e.target.value = '';
+            };
+          }
+        }
+
+        function render() {
+          document.querySelectorAll('[data-nav]').forEach(function (el) {
+            var isAct = el.getAttribute('data-nav') === state.tab;
+            if (!el.classList.contains('brand') && !el.classList.contains('link-btn')) {
+              el.classList.toggle('active', isAct);
+            }
+          });
+          var app = document.getElementById('app');
+          if (state.tab === 'recordatorios') app.innerHTML = renderReminders();
+          else if (state.tab === 'gatos') app.innerHTML = renderCats();
+          else if (state.tab === 'historial') app.innerHTML = renderHistory();
+          else app.innerHTML = renderBackup();
+          bindEvents();
+        }
+
+        document.querySelectorAll('[data-nav]').forEach(function (el) {
+          el.onclick = function () {
+            state.tab = el.getAttribute('data-nav');
+            render();
+          };
+        });
+        document.getElementById('btn-new-record').onclick = function () { openRecordModal(null, null); };
+        document.getElementById('modal-root').onclick = function (e) {
+          if (e.target.id === 'modal-root') closeModal();
+        };
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        loadData();
+        render();
+      })();
+    </script>
+  </body>
+</html>
