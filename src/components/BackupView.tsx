@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Download, FileCode2, Upload } from 'lucide-react';
+import { Check, Copy, Download, FileCode2, Upload } from 'lucide-react';
 import { CareRecord, CatProfile } from '../types';
 import { getTodayISO, parseBackupJSON } from '../utils/careLogic';
 
@@ -12,6 +12,8 @@ interface BackupViewProps {
 export function BackupView({ cats, records, onImportRequest }: BackupViewProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [htmlFeedback, setHtmlFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [copiedHtml, setCopiedHtml] = useState(false);
 
   const handleExportJSON = () => {
     const payload = {
@@ -29,6 +31,69 @@ export function BackupView({ cats, records, onImportRequest }: BackupViewProps) 
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const fetchStandaloneHTML = async (): Promise<string> => {
+    const res = await fetch('/libreta-felina.html', { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error('No se pudo obtener el archivo HTML.');
+    }
+    return res.text();
+  };
+
+  const handleDownloadHTML = async () => {
+    setHtmlFeedback(null);
+    try {
+      const htmlText = await fetchStandaloneHTML();
+      const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'index.html';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setHtmlFeedback({
+        type: 'ok',
+        text: 'Descarga iniciada como index.html. Si tu navegador no la guardó, usá «Copiar código HTML».',
+      });
+    } catch {
+      setHtmlFeedback({
+        type: 'err',
+        text: 'No se pudo descargar el archivo. Probá con el botón «Copiar código HTML».',
+      });
+    }
+  };
+
+  const handleCopyHTML = async () => {
+    setHtmlFeedback(null);
+    try {
+      const htmlText = await fetchStandaloneHTML();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(htmlText);
+      } else {
+        const area = document.createElement('textarea');
+        area.value = htmlText;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      setCopiedHtml(true);
+      setHtmlFeedback({
+        type: 'ok',
+        text: 'Código copiado. En GitHub abrí index.html, tocá el lápiz (Editar), pegá todo y tocá «Commit changes».',
+      });
+      window.setTimeout(() => setCopiedHtml(false), 3000);
+    } catch {
+      setHtmlFeedback({
+        type: 'err',
+        text: 'No se pudo copiar automáticamente. Probá descargar el archivo index.html.',
+      });
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,7 +124,7 @@ export function BackupView({ cats, records, onImportRequest }: BackupViewProps) 
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Respaldo y GitHub
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-slate-800">
           Descargá una copia de tus datos o guardá el archivo HTML completo en tu repositorio de GitHub.
         </p>
       </div>
@@ -125,31 +190,57 @@ export function BackupView({ cats, records, onImportRequest }: BackupViewProps) 
               Guardar en GitHub (archivo único)
             </h2>
             <p className="text-sm leading-relaxed text-slate-600">
-              Podés descargar la aplicación completa en un solo archivo{' '}
-              <strong className="font-semibold text-slate-900">index.html</strong> (con todo el HTML, CSS y JavaScript adentro) para abrirla directo en tu navegador o publicarla gratis en GitHub Pages.
+              Podés descargar el archivo <strong className="font-semibold text-slate-900">index.html</strong> completo o copiar todo su código para pegarlo directo en GitHub.
             </p>
             <ol className="list-decimal space-y-1.5 pl-5 text-sm text-slate-600">
-              <li>Descargá el archivo <strong className="font-medium text-slate-800">index.html</strong> con el botón de abajo.</li>
-              <li>En GitHub, creá un repositorio nuevo (por ejemplo, <code className="text-xs">libreta-felina</code>).</li>
-              <li>Subí el archivo <code className="text-xs">index.html</code> (<em>Add file → Upload files</em>) y guardá los cambios.</li>
-              <li>
-                Opcional: en <em>Settings → Pages</em> elegí la rama <code className="text-xs">main</code> para tener tu propio enlace web.
-              </li>
+              <li>Descargá <strong className="font-medium text-slate-800">index.html</strong> (o tocá <strong className="font-medium text-slate-800">Copiar código HTML</strong>).</li>
+              <li>En GitHub, entrá a tu repositorio (o creá uno nuevo).</li>
+              <li>Subí el archivo con <em>Add file → Upload files</em> — o si copiaste el código, abrí <code className="text-xs">index.html</code>, tocá el lápiz (Editar), borrá lo anterior y pegá el nuevo código.</li>
+              <li>Tocá el botón verde <strong className="font-medium text-slate-800">Commit changes</strong> para confirmar.</li>
             </ol>
+            {htmlFeedback && (
+              <p
+                className={`rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
+                  htmlFeedback.type === 'ok'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border-red-200 bg-red-50 text-red-700'
+                }`}
+                role="status"
+              >
+                {htmlFeedback.text}
+              </p>
+            )}
             <p className="text-xs text-slate-500">
-              Nota: GitHub guarda la página web (la herramienta), mientras que tus registros de gatos se guardan de forma privada en el navegador que uses.
+              Nota: GitHub guarda la página web, mientras que tus registros de gatos se guardan de forma privada en tu navegador.
             </p>
           </div>
 
-          <div className="mt-6 border-t border-slate-200 pt-5">
-            <a
-              href="/libreta-felina.html"
-              download="index.html"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap shrink-0"
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5">
+            <button
+              type="button"
+              onClick={handleDownloadHTML}
+              className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap shrink-0"
             >
-              <FileCode2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-              Descargar index.html para GitHub
-            </a>
+              <FileCode2 className="h-4 w-4" aria-hidden="true" />
+              Descargar index.html
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyHTML}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 whitespace-nowrap shrink-0"
+            >
+              {copiedHtml ? (
+                <>
+                  <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                  Código copiado
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4 text-slate-600" aria-hidden="true" />
+                  Copiar código HTML
+                </>
+              )}
+            </button>
           </div>
         </section>
       </div>

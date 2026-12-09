@@ -30,8 +30,8 @@ interface PendingConfirm {
 
 const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
   { id: 'recordatorios', label: 'Recordatorios' },
-  { id: 'gatos', label: 'Mis gatos' },
-  { id: 'historial', label: 'Historial' },
+  { id: 'gatos', label: 'Gatos y fichas' },
+  { id: 'historial', label: 'Tipos de cuidado' },
   { id: 'respaldo', label: 'Respaldo' },
 ];
 
@@ -57,9 +57,7 @@ export default function App() {
     const initial = loadFromStorage();
     setCats(initial.cats);
     setRecords(initial.records);
-    if (initial.cats.length > 0) {
-      setSelectedCatId(initial.cats[0].id);
-    }
+    setSelectedCatId('ALL_OVERVIEW');
     if (initial.error) {
       setToast(initial.error);
     }
@@ -127,7 +125,7 @@ export default function App() {
         setCats((prev) => {
           const remaining = prev.filter((c) => c.id !== cat.id);
           if (selectedCatId === cat.id) {
-            setSelectedCatId(remaining[0]?.id ?? null);
+            setSelectedCatId('ALL_OVERVIEW');
           }
           return remaining;
         });
@@ -225,7 +223,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col text-slate-900">
       {/* Strict 3-zone Top Bar Contract */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
@@ -297,7 +295,7 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         {activeTab === 'recordatorios' && (
           <RemindersView
             cats={cats}
@@ -320,7 +318,9 @@ export default function App() {
             onAddCat={handleOpenAddCat}
             onEditCat={handleOpenEditCat}
             onDeleteCat={handleDeleteCatRequest}
-            onAddRecordForCat={(catId) => handleOpenAddRecord({ catId })}
+            onAddRecordForCat={(catId) =>
+              handleOpenAddRecord(catId === 'ALL_OVERVIEW' ? null : { catId })
+            }
             onEditRecord={handleOpenEditRecord}
             onDeleteRecord={handleDeleteRecordRequest}
             onMarkDone={handleMarkDone}
@@ -331,7 +331,7 @@ export default function App() {
           <HistoryView
             cats={cats}
             records={records}
-            onAddRecord={() => handleOpenAddRecord()}
+            onAddRecord={(type) => handleOpenAddRecord(type ? { type } : null)}
             onEditRecord={handleOpenEditRecord}
             onDeleteRecord={handleDeleteRecordRequest}
             onMarkDone={handleMarkDone}

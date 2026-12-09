@@ -21,7 +21,6 @@ import {
 import {
   evaluateReminder,
   formatDateES,
-  formatPesos,
   getTodayISO,
 } from '../utils/careLogic';
 
@@ -111,9 +110,9 @@ export function RemindersView({
 
     const containerStyles =
       tone === 'overdue'
-        ? 'border-red-200 bg-red-50/60'
+        ? 'border-red-300 bg-red-50'
         : tone === 'soon'
-        ? 'border-amber-200 bg-amber-50/70'
+        ? 'border-amber-300 bg-amber-50'
         : 'border-slate-200 bg-white';
 
     const dividerStyles =
@@ -189,12 +188,6 @@ export function RemindersView({
                       <span>Próxima fecha: {formatDateES(record.nextDate)}</span>
                       <span className="text-slate-300" aria-hidden="true">·</span>
                       <span>Última vez: {formatDateES(record.date)}</span>
-                      {record.cost !== undefined && (
-                        <>
-                          <span className="text-slate-300" aria-hidden="true">·</span>
-                          <span>Último costo: {formatPesos(record.cost)}</span>
-                        </>
-                      )}
                     </div>
 
                     {record.notes && (
@@ -256,7 +249,7 @@ export function RemindersView({
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Resumen de recordatorios
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-800">
             Hoy es {formatDateES(todayISO)}. Los eventos atrasados se muestran en rojo y los próximos {WARNING_DAYS} días en amarillo.
           </p>
         </div>
@@ -279,7 +272,7 @@ export function RemindersView({
           onClick={() => setStatusFilter(statusFilter === 'overdue' ? 'all' : 'overdue')}
           className={`rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
             counts.overdue > 0
-              ? 'border-red-200 bg-red-50/70 hover:bg-red-50'
+              ? 'border-red-300 bg-red-50 hover:bg-red-100/70'
               : 'border-slate-200 bg-white hover:bg-slate-50'
           } ${statusFilter === 'overdue' ? 'ring-2 ring-red-600/30' : ''}`}
         >
@@ -301,7 +294,7 @@ export function RemindersView({
           onClick={() => setStatusFilter(statusFilter === 'soon' ? 'all' : 'soon')}
           className={`rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
             counts.soon > 0
-              ? 'border-amber-200 bg-amber-50/80 hover:bg-amber-50'
+              ? 'border-amber-300 bg-amber-50 hover:bg-amber-100/70'
               : 'border-slate-200 bg-white hover:bg-slate-50'
           } ${statusFilter === 'soon' ? 'ring-2 ring-amber-600/30' : ''}`}
         >
